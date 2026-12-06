@@ -27,7 +27,7 @@ Finance ledger     ┘
 
 | Folder | Purpose |
 |---|---|
-| `scripts/` | Generator for the synthetic source systems |
+| `generator/` | Generator for the synthetic source systems |
 | `ingestion/` | dlt pipelines: sources → `raw` |
 | `transform/` | dbt project |
 | `tests/` | Python tests |
