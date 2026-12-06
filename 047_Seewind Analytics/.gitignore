@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+
+# Secrets
+.env
+
+# Data
+data/
+*.duckdb
+
+# dbt
+target/
+dbt_packages/
+logs/
