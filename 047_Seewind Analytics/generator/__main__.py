@@ -1,7 +1,7 @@
 """Generate all Seewind source systems.
 
-uv run python -m generator                 
-uv run python -m generator --scale 0.1      
+uv run python -m generator
+uv run python -m generator --scale 0.1
 """
 
 from __future__ import annotations
@@ -83,8 +83,12 @@ def run(cfg: Settings) -> dict[str, list[Path]]:
 
 
 def _write_answer_key(cfg: Settings, defects: DefectLog) -> None:
-    lines = ["# Answer key: planted data-quality defects", "",
-             "Spoiler. Try to find these yourself with dbt tests before reading.", ""]
+    lines = [
+        "# Answer key: planted data-quality defects",
+        "",
+        "Spoiler. Try to find these yourself with dbt tests before reading.",
+        "",
+    ]
     for source, items in defects.items.items():
         lines.extend([f"## {source}", ""])
         lines.extend(f"- {text}" for text in items)

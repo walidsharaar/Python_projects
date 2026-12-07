@@ -1,5 +1,4 @@
-"""Source 6: website tracking events, delivered as Hive-partitioned Parquet files.
-"""
+"""Source 6: website tracking events, delivered as Hive-partitioned Parquet files."""
 
 from __future__ import annotations
 

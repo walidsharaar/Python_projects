@@ -1,7 +1,7 @@
 """Local mock of the PayFlow donations REST API.
 
-    uv run python -m generator.api_server            # http://127.0.0.1:8000
-    uv run python -m generator.api_server --as-of 2026-06-30   # pretend it is mid-2026
+uv run python -m generator.api_server            # http://127.0.0.1:8000
+uv run python -m generator.api_server --as-of 2026-06-30   # pretend it is mid-2026
 
 """
 
