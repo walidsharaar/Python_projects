@@ -83,14 +83,10 @@ def run(cfg: Settings) -> dict[str, list[Path]]:
 
 
 def _write_answer_key(cfg: Settings, defects: DefectLog) -> None:
-    lines = [
-        "# Answer key: planted data-quality defects",
-        "",
-        "Spoiler. Try to find these yourself with dbt tests before reading.",
-        "",
-    ]
+    lines = ["# Answer key: planted data-quality defects", "",
+             "Spoiler. Try to find these yourself with dbt tests before reading.", ""]
     for source, items in defects.items.items():
-        lines.append(f"## {source}")
+        lines.extend([f"## {source}", ""])
         lines.extend(f"- {text}" for text in items)
         lines.append("")
     (cfg.out_dir / "ANSWER_KEY.md").write_text("\n".join(lines), encoding="utf-8")
