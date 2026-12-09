@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# secrets – never commit
+.env
+
+# Excel lock files
+~$*
+
+# Power BI: commit the .pbip project, not caches
+*.pbix.bak
+.pbi/cache.abf
