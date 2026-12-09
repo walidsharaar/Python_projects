@@ -30,6 +30,9 @@ This project analyzes employee absenteeism patterns from a Brazilian courier com
 
 
 ---
+## Screenshots
+<img width="1918" height="1032" alt="image" src="https://github.com/user-attachments/assets/257173d4-9570-4422-9e0f-2badd9bb5236" />
+
 
 ## Project Phases
 
