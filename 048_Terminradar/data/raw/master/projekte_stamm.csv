@@ -1,0 +1,20 @@
+﻿Projekt-Nr;Projektname;Projekttyp;Region;Projektleitung;Budget EUR;Priorität;Vorgänger-Projekt;Aktiv
+P-2026-001;UW Hamburg-Ost Erweiterung 380 kV;Umspannwerk;Hamburg;K. Hansen;48.500.000,00;1;;ja
+P-2026-002;UW Heide-West Netzanschluss;Netzanschluss;Schleswig-Holstein;A. Yilmaz;31.200.000,00;2;;ja
+P-2026-003;Windpark Dithmarschen Repowering;Windpark Onshore;Schleswig-Holstein;S. Nowak;96.000.000,00;3;P-2026-002;ja
+P-2026-004;Solarpark Lüneburger Heide;Solarpark;Niedersachsen;A. Yilmaz;22.750.000,00;4;;ja
+P-2026-005;Batteriespeicher Brunsbüttel 50 MW;Batteriespeicher;Schleswig-Holstein;A. Yilmaz;38.400.000,00;5;P-2026-002;ja
+P-2026-006;Kabeltrasse Elbquerung Stade;Netzanschluss;Niedersachsen;K. Hansen;57.300.000,00;6;;ja
+P-2026-007;Windpark Stader Geest;Windpark Onshore;Niedersachsen;K. Hansen;74.900.000,00;7;P-2026-006;ja
+P-2026-008;UW Rostock-Süd Modernisierung;Umspannwerk;Mecklenburg-Vorpommern;A. Yilmaz;27.600.000,00;8;;ja
+P-2026-009;Solarpark Güstrow Agri-PV;Solarpark;Mecklenburg-Vorpommern;J. Becker;18.900.000,00;9;P-2026-008;ja
+P-2026-010;Elektrolyseur Hafen Hamburg 25 MW;Wasserstoff;Hamburg;K. Hansen;64.000.000,00;10;P-2026-001;ja
+P-2026-011;Windpark Nordfriesland Nord;Windpark Onshore;Schleswig-Holstein;A. Yilmaz;88.200.000,00;11;;ja
+P-2026-012;Batteriespeicher Lübeck 30 MW;Batteriespeicher;Schleswig-Holstein;S. Nowak;24.300.000,00;12;;ja
+P-2026-013;Ladepark Logistikzentrum Allermöhe;E-Mobilität;Hamburg;M. Petersen;6.800.000,00;13;P-2026-001;ja
+P-2026-014;Solarpark Uelzen Ost;Solarpark;Niedersachsen;S. Nowak;15.400.000,00;14;;ja
+P-2026-015;UW Schwerin Nord Neubau;Umspannwerk;Mecklenburg-Vorpommern;J. Becker;41.700.000,00;15;;ja
+P-2026-016;Fernwärme Wärmepumpe Wilhelmsburg;Wärme;Hamburg;A. Yilmaz;33.100.000,00;16;;ja
+P-2026-017;Windpark Ostholstein Repowering;Windpark Onshore;Schleswig-Holstein;J. Becker;69.500.000,00;17;;ja
+P-2026-018;Solarpark Parchim (pausiert);Solarpark;Mecklenburg-Vorpommern;S. Nowak;12.200.000,00;18;;nein
+P-2026-019;UW Itzehoe Netzverstärkung;Umspannwerk;Schleswig-Holstein;M. Petersen;29.800.000,00;19;;ja
