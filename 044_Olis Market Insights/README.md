@@ -287,6 +287,32 @@ I built this project together with an AI coding agent (Claude), in small phases 
 - [x] Step 9: Simulated EventPro demonstration (SEO/GEO, channel cost, enterprise win/loss), clearly labelled and tested
 
 ---
+## 14. Screenshots
+
+<img width="1646" height="675" alt="image" src="https://github.com/user-attachments/assets/bf059b8a-3786-41cb-bb82-1ddb1f354fd9" />
+<br/>
+<img width="1638" height="722" alt="image" src="https://github.com/user-attachments/assets/868a2ec9-fe29-45e1-93d5-23310f6f00fd" />
+
+<br/>
+<img width="1635" height="790" alt="image" src="https://github.com/user-attachments/assets/60fcf775-2f5d-4833-8e14-1a89e910b3aa" />
+
+
+<br/>
+
+<img width="1653" height="765" alt="image" src="https://github.com/user-attachments/assets/025f0356-f79c-4500-9603-b568bb0dee91" />
+
+<br/>
+<img width="1633" height="723" alt="image" src="https://github.com/user-attachments/assets/98a255c5-8364-4ce6-b09c-23fbb039a6e3" />
+
+
+<br/>
+<img width="1633" height="647" alt="image" src="https://github.com/user-attachments/assets/7087d448-e346-43c1-a1b9-47d0bf1f29d8" />
+
+
+<br/>
+<img width="1626" height="581" alt="image" src="https://github.com/user-attachments/assets/d28251ae-97b3-4561-a035-a68504eb9ed1" />
+
+
 
 ## Data source & licence
 
