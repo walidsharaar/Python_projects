@@ -30,6 +30,21 @@ CustomerId, Surname, CreditScore, Geography, Gender, Age, Tenure, Balance, NumOf
 - Predictive Churn: Predictive modeling for Customer Success teams.
 - Client Portal: Self-service analytics for enterprise end-users.
 
+## 5. Screenshots
+<img width="1887" height="837" alt="image" src="https://github.com/user-attachments/assets/56bb9bc9-3f0f-4173-a70c-21736d46a1ed" />
+<br/>
+<img width="1638" height="887" alt="image" src="https://github.com/user-attachments/assets/d4f30b9f-e34b-4249-8769-dc2e0f721ce0" />
+<br/>
+
+<img width="1638" height="837" alt="image" src="https://github.com/user-attachments/assets/ad666383-74d6-4fee-b75d-b017ba2b9bff" />
+<br/>
+<img width="1655" height="871" alt="image" src="https://github.com/user-attachments/assets/ae7c4e6e-a38f-4341-87c3-e0b7d6608071" />/
+<br/>
+<img width="1668" height="763" alt="image" src="https://github.com/user-attachments/assets/0709bd72-51aa-41e4-8782-b5ba14fe247b" />
+
+
+
+
 
 ## 5. SQL Analytics Preview
 
