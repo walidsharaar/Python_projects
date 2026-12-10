@@ -16,7 +16,7 @@ renamed as (
         trim(werber_id)                                     as recruiter_id,
 
         -- sign-up
-        try_strptime(trim(datum), '%d.%m.%Y')::date         as signup_date,
+        {{ parse_german_date('trim(datum)') }}           as signup_date,
         -- column only exists from 2025-KW27 (schema drift); null before
         lower(trim(kanal))                                  as agency_channel,
         upper(trim(kampagne))                               as campaign_code,

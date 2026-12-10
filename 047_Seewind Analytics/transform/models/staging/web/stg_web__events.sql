@@ -20,7 +20,7 @@ renamed as (
 
     select
         event_id,
-        event_ts at time zone 'UTC'                         as event_at,
+        {{ utc_to_timestamp('event_ts') }}               as event_at,
         anonymous_id,
         session_id,
         lower(event_name)                                   as event_name,

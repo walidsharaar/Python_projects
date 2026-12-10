@@ -16,7 +16,7 @@ renamed as (
         lower(trim(status))                                 as status,
         lower(trim(status)) = 'granted'                     as is_granted,
         -- Berlin local time without a zone, like every CRM timestamp
-        cast(changed_at as timestamp) at time zone 'Europe/Berlin'  as changed_at,
+        {{ local_to_utc('changed_at', 'Europe/Berlin') }}  as changed_at,
         -- flag the current row per supporter and channel; history stays available
         row_number() over (
             partition by trim(supporter_id), lower(trim(channel))

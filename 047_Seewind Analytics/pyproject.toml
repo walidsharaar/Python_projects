@@ -15,6 +15,10 @@ dependencies = [
 ]
 
 [dependency-groups]
+databricks = [
+    "dbt-databricks>=1.10,<1.12",
+    "dlt[databricks]>=1.33,<2",
+]
 dev = [
     "ruff>=0.15",
     "sqlfluff>=4,<5",

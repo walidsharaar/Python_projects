@@ -47,8 +47,8 @@ renamed as (
         )                                                   as is_cancel_before_sign,
 
         -- the CRM stores Berlin local time without a zone; make it an absolute timestamp
-        cast(created_at as timestamp) at time zone 'Europe/Berlin'  as created_at,
-        cast(updated_at as timestamp) at time zone 'Europe/Berlin'  as updated_at,
+        {{ local_to_utc('created_at', 'Europe/Berlin') }}  as created_at,
+        {{ local_to_utc('updated_at', 'Europe/Berlin') }}  as updated_at,
 
         -- lineage
         _loaded_at

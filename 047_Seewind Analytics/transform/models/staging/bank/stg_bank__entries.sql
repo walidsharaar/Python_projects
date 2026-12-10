@@ -53,7 +53,7 @@ renamed as (
         s.return_info,
         s.remittance_info,
         -- transfers carry the supporter id only in free text, and only sometimes
-        nullif(regexp_extract(s.remittance_info, 'SW-[0-9]{6}'), '')  as remittance_supporter_id,
+        nullif(regexp_extract(s.remittance_info, '(SW-[0-9]{6})', 1), '')  as remittance_supporter_id,
 
         -- payer (personal data)
         s.debtor_name,

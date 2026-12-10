@@ -1,5 +1,5 @@
 -- Staging for petition signatures: one row per signature. The export switched timestamp
--- format on 2025-10-01 (local with offset -> UTC with 'Z'); casting to timestamptz reads
+-- format on 2025-10-01 (local with offset -> UTC with 'Z'); parsing as a zoned timestamp reads
 -- both correctly. Double signatures are kept here and handled in intermediate.
 
 with source as (
@@ -16,7 +16,7 @@ renamed as (
         trim(petition__id)                                  as petition_id,
 
         -- signature
-        cast(signed_at as timestamptz)                      as signed_at,
+        {{ iso_to_timestamp('signed_at') }}              as signed_at,
         trim(petition__title)                               as petition_title,
         nullif(upper(trim(petition__campaign_code)), '')    as campaign_code,
         coalesce(newsletter_opt_in, false)                  as has_newsletter_opt_in,

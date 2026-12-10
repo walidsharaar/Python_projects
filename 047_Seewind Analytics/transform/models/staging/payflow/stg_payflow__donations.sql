@@ -22,8 +22,8 @@ renamed as (
         nullif(upper(trim(campaign_code)), '')              as campaign_code,
 
         -- PayFlow sends UTC with 'Z'
-        cast(created_at as timestamptz)                     as created_at,
-        cast(updated_at as timestamptz)                     as updated_at,
+        {{ iso_to_timestamp('created_at') }}             as created_at,
+        {{ iso_to_timestamp('updated_at') }}             as updated_at,
 
         -- donor (personal data); email is the only link to the CRM
         nullif(lower(trim(donor__email)), '')               as donor_email,

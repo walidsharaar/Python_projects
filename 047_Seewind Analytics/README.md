@@ -67,4 +67,4 @@ Details: [docs/sources.md](docs/sources.md) (the seven source systems) and
 - [x] Step 3: ingestion with dlt, row-count tests, CI
 - [x] Step 4: dbt sources and staging (10 models, every planted defect handled or flagged)
 - [x] Step 5: marts (fact_donation, dim_donor, dim_campaign, dim_date) and finance reconciliation
-- [ ] Step 6: dbt on Databricks
+- [ ] Step 6: dbt on Databricks (code ready and dialect-checked; first live run pending, see [docs/databricks.md](docs/databricks.md))

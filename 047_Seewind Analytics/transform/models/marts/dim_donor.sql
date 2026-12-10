@@ -34,13 +34,14 @@ select
     s.source_channel,
     s.status,
     s.is_erased,
-    cast(date_trunc('month', timezone('Europe/Berlin', s.created_at)) as date)  as cohort_month,
+    cast(date_trunc('month', {{ date_in_tz('s.created_at', 'Europe/Berlin') }}) as date)
+                                                          as cohort_month,
     left(s.postcode, 1)                                   as postcode_zone,  -- region, not address
     case
         when s.birth_date is null then 'unknown'
-        when date_diff('year', s.birth_date, current_date) < 30 then 'under 30'
-        when date_diff('year', s.birth_date, current_date) < 50 then '30-49'
-        when date_diff('year', s.birth_date, current_date) < 70 then '50-69'
+        when {{ full_years_between('s.birth_date', 'current_date') }} < 30 then 'under 30'
+        when {{ full_years_between('s.birth_date', 'current_date') }} < 50 then '30-49'
+        when {{ full_years_between('s.birth_date', 'current_date') }} < 70 then '50-69'
         else '70+'
     end                                                   as age_band,
     coalesce(c.has_email_consent, false)                  as has_email_consent,
