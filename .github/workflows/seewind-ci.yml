@@ -1,4 +1,4 @@
-﻿# Seewind CI for the python_projects monorepo.
+# Seewind CI for the python_projects monorepo.
 # GitHub only reads workflows from .github/workflows at the repo root, so this file lives there
 # and runs every step inside the Seewind folder. It only triggers when that folder changes.
 name: seewind-ci
@@ -53,3 +53,11 @@ jobs:
         run: |
           uv run python -m generator --scale 0.1
           uv run python -m ingestion
+
+      - name: dbt build (staging -> marts, with tests)
+        working-directory: "047_Seewind Analytics/transform"
+        env:
+          DBT_PROFILES_DIR: .
+        run: |
+          uv run dbt source freshness --target ci
+          uv run dbt build --target ci

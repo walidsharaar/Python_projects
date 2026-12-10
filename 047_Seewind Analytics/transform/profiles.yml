@@ -1,0 +1,13 @@
+# DuckDB needs no credentials, so the profile lives in the repo.
+# Run dbt from this folder (transform/); the path is relative to it.
+seewind:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SEEWIND_DUCKDB', '../data/seewind.duckdb') }}"
+      threads: 4
+    ci:
+      type: duckdb
+      path: "{{ env_var('SEEWIND_DUCKDB', '../data/seewind.duckdb') }}"
+      threads: 2

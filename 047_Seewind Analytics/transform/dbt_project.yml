@@ -1,0 +1,30 @@
+# Seewind dbt project: raw (loaded by dlt) -> staging -> intermediate -> marts, all in DuckDB.
+name: seewind
+version: "0.1.0"
+profile: seewind
+config-version: 2
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  seewind:
+    staging:
+      +schema: staging
+      +materialized: view      # thin, 1:1 with a raw table; cheap to rebuild
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table     # what BI and analysts query
+
+data_tests:
+  +severity: error

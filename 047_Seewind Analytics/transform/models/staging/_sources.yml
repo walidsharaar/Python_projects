@@ -1,0 +1,39 @@
+# Raw tables loaded by dlt (see docs/ingestion.md). Data arrives as delivered: text values,
+# duplicates and defects included. Staging models are the only place that reads these.
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Source systems of Seewind e.V., loaded unchanged by `python -m ingestion`.
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: { count: 2, period: day }
+        error_after: { count: 7, period: day }
+
+    tables:
+      - name: crm_supporters
+        description: CRM full export, one row per supporter record (duplicates and erased records included).
+      - name: crm_mandates
+        description: CRM full export, one row per SEPA direct-debit mandate. Frequency as codes M/Q/Y.
+      - name: crm_consents
+        description: CRM consent history per supporter and channel. The latest row per channel wins.
+      - name: crm_campaigns
+        description: CRM campaign master data.
+      - name: agency_signups
+        description: StrassenWerk weekly CSV files, one row per sign-up line. Re-sent rows appear again.
+      - name: bank_statements
+        description: camt.053 statement headers, one row per statement file, with balances and declared entry count.
+      - name: bank_entries
+        description: camt.053 booked entries, one row per Ntry. The 2025-03 KORREKTUR file duplicates a month.
+      - name: payflow_donations
+        description: PayFlow API, latest version of each online donation (merged on id).
+      - name: petition_signatures
+        description: Petition platform monthly JSON Lines exports, one row per signature.
+      - name: web_events
+        description: Website tracking events from Parquet; at-least-once delivery, so event_id repeats.
+      - name: finance_ledger
+        description: Finance workbook, rows from every yearly sheet, including the 'Summe' total rows.
+        config:
+          freshness: null   # one workbook per month end, not a daily feed

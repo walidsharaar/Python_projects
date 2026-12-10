@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_crm__campaigns
+    description: >
+      One row per CRM campaign. Grain: campaign_code. Codes upper-cased, channel
+      lower-cased, dates and budget typed.
+    columns:
+      - name: campaign_code
+        description: Campaign key, e.g. MEER24. Referenced by mandates and petitions.
+        data_tests:
+          - unique
+          - not_null
+      - name: channel
+        description: Fundraising channel of the campaign, lower case.
+        data_tests:
+          - not_null
+      - name: start_date
+        data_tests:
+          - not_null
