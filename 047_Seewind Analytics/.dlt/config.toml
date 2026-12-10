@@ -1,0 +1,4 @@
+# Project-wide dlt settings (no secrets here; secrets.toml is git-ignored)
+[runtime]
+dlthub_telemetry = false
+log_level = "WARNING"

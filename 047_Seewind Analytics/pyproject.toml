@@ -1,11 +1,11 @@
 [project]
 name = "seewind-analytics"
 version = "0.1.0"
-description = "End-to-end analytics engineering project for a fictional environmental NGO"
+description = "End-to-end analytics engineering project for a fictional environmental NGO (Seewind e.V.)"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
-    "dlt[duckdb]>=1.33,<2",
+    "dlt[duckdb,parquet]>=1.33,<2",
     "duckdb>=1.3",
     "dbt-core>=1.10,<1.13",
     "dbt-duckdb>=1.10,<1.12",
@@ -17,6 +17,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ruff>=0.15",
+    "sqlfluff>=4,<5",
+    "sqlfluff-templater-dbt>=4,<5",
+    "pre-commit>=4",
     "pytest>=8",
 ]
 
@@ -28,5 +31,5 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]   # lets `uv run pytest` import generator/ and ingestion/
 testpaths = ["tests"]
-pythonpath = ["."]
