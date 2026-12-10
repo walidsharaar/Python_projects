@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_web__events
+    description: "One row per website event after removing at-least-once repeats. Grain: event_id."
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_name
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [page_view, donate_click, donation_completed, petition_signed]
+      - name: donation_id
+        description: Set on donation_completed; joins to stg_payflow__donations.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_payflow__donations')
+                field: donation_id

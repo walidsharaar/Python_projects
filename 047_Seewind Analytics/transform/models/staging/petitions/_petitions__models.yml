@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_petitions__signatures
+    description: "One row per petition signature. Grain: signature_id. Timestamps in UTC."
+    columns:
+      - name: signature_id
+        data_tests: [unique, not_null]
+      - name: signed_at
+        data_tests: [not_null]
+      - name: email
+        data_tests: [not_null]

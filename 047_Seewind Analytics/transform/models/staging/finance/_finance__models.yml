@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_finance__ledger
+    description: >
+      Official monthly revenue per general-ledger account, as reported to the board.
+      Grain: month + account. Accounts: 4100 direct debits, 4110 online, 4120 transfers,
+      4130 cash at info stands (no source system).
+    columns:
+      - name: month
+        data_tests: [not_null]
+      - name: account
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [4100, 4110, 4120, 4130]
+                quote: false
+      - name: amount
+        data_tests: [not_null]

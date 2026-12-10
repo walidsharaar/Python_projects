@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_agency__signups
+    description: >
+      One row per line in the agency's weekly CSV files. Grain: _source_file + line.
+      is_redelivered marks a sign-up sent again in a later file (24 rows at scale 1.0).
+    columns:
+      - name: agency_ref
+        description: Agentur_Ref; matches stg_crm__mandates.agency_ref.
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "not is_redelivered"
+      - name: signup_date
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+      - name: frequency
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [monthly, quarterly, yearly]

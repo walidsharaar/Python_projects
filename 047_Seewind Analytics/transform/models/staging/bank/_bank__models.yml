@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_bank__entries
+    description: >
+      One row per booked camt.053 entry. Grain: bank_ref per delivered file.
+      signed_amount is positive for money in. is_duplicate_delivery marks entries from the
+      second copy of a statement (2025-03 KORREKTUR file).
+    columns:
+      - name: bank_ref
+        description: The bank's unique reference for the entry (AcctSvcrRef).
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "not is_duplicate_delivery"
+      - name: booking_date
+        data_tests: [not_null]
+      - name: entry_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [direct_debit, direct_debit_return, transfer, bank_charge]
+      - name: mandate_id
+        description: Set for direct debits and their returns; joins to stg_crm__mandates.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_crm__mandates')
+                field: mandate_id

@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_payflow__donations
+    description: "One row per PayFlow online donation (latest version). Grain: donation_id."
+    columns:
+      - name: donation_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [succeeded, refunded, failed, pending]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [EUR]
+      - name: amount
+        data_tests: [not_null]
+      - name: created_at
+        data_tests: [not_null]

@@ -18,3 +18,122 @@ models:
       - name: start_date
         data_tests:
           - not_null
+
+  - name: stg_crm__supporters
+    description: >
+      One row per CRM supporter record. Grain: supporter_id. Duplicate people are kept
+      (resolved in intermediate); text trimmed, emails lower-cased, postcodes padded to
+      5 digits, placeholder and future birth dates set to null, timestamps converted from
+      Berlin local time.
+    columns:
+      - name: supporter_id
+        description: CRM key, e.g. SW-000123.
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: Lower-cased, trimmed; null when missing. Used to match PayFlow and petitions.
+      - name: postcode
+        description: German postcode as 5-character text (leading zeros restored).
+      - name: birth_date
+        description: Null when the CRM holds the 1900-01-01 placeholder or a future date.
+      - name: source_channel
+        description: Channel that first recruited the supporter.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [online, agency, petition, mail, event]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [active, deceased, erased]
+      - name: is_erased
+        description: True for GDPR-erased records (names show 'ANONYMISIERT').
+        data_tests:
+          - not_null
+      - name: created_at
+        description: Record creation time, converted from Europe/Berlin local time.
+        data_tests:
+          - not_null
+
+  - name: stg_crm__mandates
+    description: >
+      One row per SEPA direct-debit mandate. Grain: mandate_id. Amount as exact decimal,
+      frequency codes M/Q/Y spelled out, annual_amount for comparing frequencies, dates typed,
+      timestamps converted from Berlin local time. Broken mandates are flagged, not removed.
+    columns:
+      - name: mandate_id
+        description: CRM key, e.g. SWM0000123. Appears as MndtId in the bank statements.
+        data_tests:
+          - unique
+          - not_null
+      - name: supporter_id
+        description: The supporter who signed the mandate.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__supporters')
+                field: supporter_id
+      - name: campaign_code
+        description: Campaign that recruited the mandate; null when none was recorded.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_crm__campaigns')
+                field: campaign_code
+      - name: agency_ref
+        description: Agentur_Ref of the street-fundraising sign-up; null for other channels.
+      - name: amount
+        description: Amount per collection in EUR.
+        data_tests:
+          - not_null
+      - name: frequency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [monthly, quarterly, yearly]
+      - name: annual_amount
+        description: amount x collections per year (12, 4 or 1).
+      - name: signed_date
+        data_tests:
+          - not_null
+      - name: is_cancel_before_sign
+        description: >
+          True when cancelled_date is before signed_date (a CRM data-entry error).
+          The test warns instead of failing, so the problem stays visible without
+          blocking the pipeline.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [false]
+              config:
+                severity: warn
+
+  - name: stg_crm__consents
+    description: >
+      One row per consent change. Grain: consent_id. is_current marks the latest row per
+      supporter and channel, which is the consent in force.
+    columns:
+      - name: consent_id
+        data_tests: [unique, not_null]
+      - name: supporter_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__supporters')
+                field: supporter_id
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [email, post, phone]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [granted, withdrawn]

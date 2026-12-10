@@ -1,15 +1,28 @@
 # Python
 .venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
 
 # Secrets
 .env
+*.json.key
+service_account*.json
 
-# Data
+# Data: generated locally, never committed
 data/
 *.duckdb
+*.duckdb.wal
+.dlt/secrets.toml
 
 # dbt
-target/
-dbt_packages/
+transform/target/
+transform/dbt_packages/
+transform/logs/
 logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+transform/.user.yml

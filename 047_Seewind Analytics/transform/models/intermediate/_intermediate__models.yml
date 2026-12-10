@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_supporter_email_lookup
+    description: >
+      Email -> one supporter_id (the oldest non-erased CRM record with that email).
+      supporter_records_with_email > 1 shows where duplicates still need resolving.
+    columns:
+      - name: email
+        data_tests: [unique, not_null]
+      - name: supporter_id
+        data_tests: [not_null]

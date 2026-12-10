@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: fact_donation
+    description: >
+      One row per money movement from a donor (Kimball transaction fact). Grain: donation_key.
+      Sources: bank direct debits and their returns, bank transfers, PayFlow online gifts and
+      refunds. amount_eur is signed. Reconciles monthly with the finance ledger.
+    columns:
+      - name: donation_key
+        description: "Source-prefixed key: bank-<bank ref>, payflow-<id>, payflow-refund-<id>."
+        data_tests: [unique, not_null]
+      - name: donation_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: supporter_id
+        description: CRM supporter, or UNKNOWN when no mandate, remittance text or email matches.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_donor')
+                field: supporter_id
+      - name: campaign_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_code
+      - name: donation_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [direct_debit, direct_debit_return, transfer, online, online_refund]
+      - name: amount_eur
+        data_tests: [not_null]
+      - name: ledger_account
+        description: Finance ledger account the movement is booked on (4100, 4110, 4120).
+
+  - name: dim_donor
+    description: >
+      One row per CRM supporter record without personal data, plus an UNKNOWN member.
+      Grain: supporter_id. Age band, postcode zone, cohort month, consent and mandate summary.
+    columns:
+      - name: supporter_id
+        data_tests: [unique, not_null]
+      - name: cohort_month
+        description: Month the supporter record was created (Berlin time).
+
+  - name: dim_campaign
+    description: "One row per campaign plus an UNKNOWN member. Grain: campaign_code."
+    columns:
+      - name: campaign_code
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: "One row per day, 2019-01-01 to 2027-12-31. Grain: date_day."
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
