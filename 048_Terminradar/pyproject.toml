@@ -1,0 +1,37 @@
+[project]
+name = "terminradar"
+version = "1.0.0"
+description = "Weekly Excel planning snapshots -> T-SQL plan-version analysis -> Power BI"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1",
+    "pyodbc>=5.1",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["integration: needs a running SQL Server (TERMINRADAR_IT=1)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"scripts/generate_sample_data.py" = ["E501"]  # sample-data tables read better on one line

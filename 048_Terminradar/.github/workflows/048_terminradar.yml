@@ -1,0 +1,64 @@
+# CI for project 048. Because python_projects is a monorepo, this file must live
+# in the REPOSITORY ROOT: python_projects/.github/workflows/048_terminradar.yml
+# (copy it there; inside the project folder GitHub ignores it).
+name: 048 Terminradar
+
+on:
+  push:
+    paths: ["048_Terminradar/**", ".github/workflows/048_terminradar.yml"]
+  pull_request:
+    paths: ["048_Terminradar/**"]
+
+defaults:
+  run:
+    working-directory: 048_Terminradar
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python scripts/generate_sample_data.py
+      - run: python -m pytest -q -m "not integration"
+
+  integration:
+    # real SQL Server 2022 as a service container: deploys all T-SQL and
+    # runs the business-story tests (tests/test_integration_sql.py)
+    runs-on: ubuntu-latest
+    needs: unit
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Ci_Passw0rd_2026!"
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Ci_Passw0rd_2026! -C -Q 'SELECT 1'"
+          --health-interval 10s --health-retries 12 --health-start-period 20s
+    env:
+      SQL_SERVER: localhost,1433
+      SQL_AUTH: sql
+      SQL_USER: sa
+      SQL_PASSWORD: Ci_Passw0rd_2026!
+      SQL_DATABASE: Terminradar
+      ODBC_DRIVER: ODBC Driver 18 for SQL Server
+      TERMINRADAR_IT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: ODBC driver
+        run: |
+          if ! odbcinst -q -d | grep -q "ODBC Driver 18"; then
+            curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc
+            curl -sSL https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+            sudo apt-get update && sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
+          fi
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/generate_sample_data.py
+      - run: python -m pytest -v -m integration

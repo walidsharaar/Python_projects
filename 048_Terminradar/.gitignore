@@ -2,6 +2,7 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
 
@@ -11,6 +12,7 @@ __pycache__/
 # Excel lock files
 ~$*
 
-# Power BI: commit the .pbip project, not caches
+# Power BI project: commit the .pbip folder, not local caches/settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
 *.pbix.bak
-.pbi/cache.abf

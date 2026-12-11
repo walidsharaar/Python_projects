@@ -1,5 +1,23 @@
 """Generate realistic sample data for Terminradar.
 
+Creates
+  data/raw/master/projekte_stamm.csv          -> project master ("SAP PS export")
+  data/raw/planning/Projektplanung_2026_KWxx.xlsx  -> weekly planning snapshots
+
+The weekly files deliberately drift in structure, just like real planning files
+maintained by hand in a business unit:
+
+  KW45  clean baseline
+  KW46  title + blank rows above the header
+  KW47  renamed columns, progress as text ("45%"), one duplicated row
+  KW48  dates as text, missing project id, end < start, unknown project,
+        extra column, "abgeschlossen" with progress < 100
+  KW49  sheet renamed, column order changed, progress as fraction (0-1),
+        new project P-2026-019 appears, P-2026-016 is missing (forgotten)
+
+Plus the *legacy* manual management report (data/raw/legacy/...) that the
+business unit builds by hand every Monday – the starting point of Step 1.
+
 Run:  python scripts/generate_sample_data.py
 The output is deterministic (fixed seed), so tests and screenshots are stable.
 """
@@ -9,7 +27,7 @@ from __future__ import annotations
 import csv
 import random
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -236,7 +254,7 @@ def write_planning_file(week: int, rows: list[dict]) -> Path:
 
     for row in ws.iter_rows(min_row=first_data_row_offset + 2):
         for cell in row:
-            if isinstance(cell.value, (date, datetime)):
+            if isinstance(cell.value, date):  # datetime is a subclass of date
                 cell.number_format = "DD.MM.YYYY"
     for col, width in zip("ABCDEFGHIJ", [13, 38, 16, 14, 14, 13, 14, 16, 30, 18], strict=True):
         ws.column_dimensions[col].width = width

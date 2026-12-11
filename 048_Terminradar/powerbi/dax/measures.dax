@@ -1,0 +1,194 @@
+// ============================================================================
+// Terminradar – DAX measures
+// ----------------------------------------------------------------------------
+// Put all measures in one empty table "_Measures" (Enter Data > empty table).
+// Display folders in [brackets]. Format strings in the comment line.
+//
+// Version context:
+//   * dim_version[version_selector] slicer, single select, default "Aktueller Stand"
+//   * compare_version[version_label] slicer (disconnected) for "compare with ..."
+// ============================================================================
+
+
+// [01 Version] -----------------------------------------------------------------
+
+Selected Version =
+SELECTEDVALUE ( dim_version[version_label], "mehrere Stände" )
+
+Compare Version =
+SELECTEDVALUE ( compare_version[version_label], "Baseline" )
+
+Report Title =
+"Planungsstand " & [Selected Version] & "  ·  Vergleich: " & [Compare Version]
+
+Data As Of =
+// format: text
+VAR _last = MAX ( import_log[processed_at] )
+RETURN "Datenstand: " & FORMAT ( _last, "dd.MM.yyyy HH:mm" ) & " UTC"
+
+
+// [02 Portfolio KPIs] -------------------------------------------------------------
+
+Projects =
+DISTINCTCOUNT ( fact_project_version[project_id] )
+
+Projects Delayed =
+// commissioning (IBN) later than baseline
+CALCULATE ( [Projects], fact_project_version[slip_vs_baseline_days] > 0 )
+
+Projects Red =
+CALCULATE ( [Projects], fact_project_version[rag_status] = "rot" )
+
+On Schedule % =
+// format: 0%
+DIVIDE ( [Projects] - [Projects Delayed], [Projects] )
+
+Avg Slip vs Baseline (days) =
+// format: 0
+AVERAGE ( fact_project_version[slip_vs_baseline_days] )
+
+Max Slip vs Baseline (days) =
+MAX ( fact_project_version[slip_vs_baseline_days] )
+
+Slip This Week (days) =
+// sum of new slips since the previous version
+SUM ( fact_project_version[slip_vs_previous_days] )
+
+Projects Slipped This Week =
+CALCULATE ( [Projects], fact_project_version[slip_vs_previous_days] > 0 )
+
+Budget at Risk (EUR) =
+// budget of projects in red – where management attention pays off most
+// format: #,0 "€"
+SUMX (
+    FILTER ( VALUES ( dim_project[project_id] ),
+             CALCULATE ( MAX ( fact_project_version[rag_sort] ) ) = 3 ),
+    CALCULATE ( MAX ( dim_project[budget_eur] ) )
+)
+
+
+// [03 Termine] ---------------------------------------------------------------------
+
+Commissioning Date =
+// format: dd.MM.yyyy
+MAX ( fact_project_version[commissioning_end] )
+
+Baseline Commissioning Date =
+MAX ( fact_project_version[baseline_commissioning_end] )
+
+Weighted Progress % =
+// format: 0%
+DIVIDE ( AVERAGE ( fact_project_version[progress_weighted_pct] ), 100 )
+
+Overdue Milestones =
+SUM ( fact_project_version[overdue_milestones] )
+
+Early Warnings =
+// milestones whose progress is >= EARLY_WARNING_GAP_PCT behind the elapsed time
+SUM ( fact_project_version[early_warning_milestones] )
+
+Progress Gap (pp) =
+// on milestone level: expected minus actual progress, percentage points
+AVERAGE ( fact_milestone_plan[progress_gap_pct] )
+
+
+// [04 Versionsvergleich] -----------------------------------------------------------
+
+Commissioning Date (Compare) =
+VAR _cmp = SELECTEDVALUE ( compare_version[version_id] )
+RETURN
+    IF (
+        ISBLANK ( _cmp ),
+        [Baseline Commissioning Date],
+        CALCULATE (
+            [Commissioning Date],
+            REMOVEFILTERS ( dim_version ),
+            TREATAS ( { _cmp }, dim_version[version_id] )
+        )
+    )
+
+Shift vs Compare (days) =
+// + = later than in the comparison version; works on project AND total level
+// format: +0;-0;0
+SUMX (
+    VALUES ( dim_project[project_id] ),
+    VAR _now = [Commissioning Date]
+    VAR _cmp = [Commissioning Date (Compare)]
+    RETURN IF ( NOT ISBLANK ( _now ) && NOT ISBLANK ( _cmp ), INT ( _now - _cmp ) )
+)
+
+Projects Shifted vs Compare =
+COUNTROWS (
+    FILTER ( VALUES ( dim_project[project_id] ), [Shift vs Compare (days)] <> 0 )
+)
+
+Milestones Rescheduled =
+// week-over-week change log (fact_version_diff is linked via to_version_id)
+CALCULATE ( COUNTROWS ( fact_version_diff ), fact_version_diff[change_type] = "RESCHEDULED" )
+
+Milestones Added =
+CALCULATE ( COUNTROWS ( fact_version_diff ), fact_version_diff[change_type] = "ADDED" )
+
+Milestones Removed =
+CALCULATE ( COUNTROWS ( fact_version_diff ), fact_version_diff[change_type] = "REMOVED" )
+
+
+// [05 Projektreihenfolge] -----------------------------------------------------------
+
+Commissioning Rank =
+MIN ( fact_project_version[commissioning_rank] )
+
+Baseline Rank =
+MIN ( fact_project_version[baseline_rank] )
+
+Rank Change =
+// + = project moved FORWARD in the commissioning order, - = moved back
+// format: ▲0;▼0;–
+[Baseline Rank] - [Commissioning Rank]
+
+Projects Moved Back =
+COUNTROWS ( FILTER ( VALUES ( dim_project[project_id] ), [Rank Change] < 0 ) )
+
+Sequence Conflicts =
+// successor would start commissioning before its predecessor is finished
+CALCULATE ( COUNTROWS ( fact_sequence_impact ), fact_sequence_impact[has_conflict] = TRUE () )
+
+Max Cascade Impact (days) =
+MAX ( fact_sequence_impact[impact_days] )
+
+Projected Commissioning Date =
+// after pushing through the dependency chain
+MAX ( fact_sequence_impact[projected_commissioning_end] )
+
+
+// [06 Datenqualität] ------------------------------------------------------------------
+
+Findings Reject =
+CALCULATE ( COUNTROWS ( fact_check_finding ), fact_check_finding[severity] = "REJECT" )
+
+Findings Warn =
+CALCULATE ( COUNTROWS ( fact_check_finding ), fact_check_finding[severity] = "WARN" )
+
+Rows Accepted % =
+// format: 0.0%
+DIVIDE ( SUM ( import_log[rows_accepted] ), SUM ( import_log[rows_source] ) )
+
+Files Rejected =
+CALCULATE ( COUNTROWS ( import_log ), import_log[process_status] = "REJECTED" )
+
+
+// [07 Formatierung] -------------------------------------------------------------------
+
+RAG Color =
+// use in conditional formatting: Format style = Field value
+SWITCH (
+    MAX ( fact_project_version[rag_sort] ),
+    3, "#B3261E",   // rot
+    2, "#C77700",   // gelb
+    1, "#1F6E43",   // grün
+    "#8A8A8A"       // unbekannt
+)
+
+Shift Color =
+VAR _s = [Shift vs Compare (days)]
+RETURN SWITCH ( TRUE (), _s > 14, "#B3261E", _s > 0, "#C77700", _s < 0, "#1F6E43", "#8A8A8A" )

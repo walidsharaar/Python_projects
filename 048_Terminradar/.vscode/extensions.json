@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "ms-mssql.mssql",
+    "powerquery.vscode-powerquery",
+    "mechatroner.rainbow-csv",
+    "editorconfig.editorconfig"
+  ]
+}
