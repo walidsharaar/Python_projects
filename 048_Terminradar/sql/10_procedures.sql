@@ -55,7 +55,7 @@ BEGIN
     GROUP BY a.target_column;
 
     DECLARE @missing NVARCHAR(400) =
-        (SELECT STRING_AGG(t.target_column, N', ')
+        (SELECT STRING_AGG(CONVERT(NVARCHAR(400), t.target_column), N', ')
            FROM ref.target_column AS t
           WHERE t.entity = 'MASTER' AND t.is_required = 1
             AND NOT EXISTS (SELECT 1 FROM #map AS m WHERE m.target_column = t.target_column));
@@ -244,7 +244,7 @@ BEGIN
     FROM #header WHERE target_column IS NULL AND NULLIF(LTRIM(RTRIM(header_text)), N'') IS NOT NULL;
 
     DECLARE @missing NVARCHAR(400) =
-        (SELECT STRING_AGG(t.target_column, N', ') FROM ref.target_column AS t
+        (SELECT STRING_AGG(CONVERT(NVARCHAR(400), t.target_column), N', ') FROM ref.target_column AS t
           WHERE t.entity = 'PLANNING' AND t.is_required = 1
             AND NOT EXISTS (SELECT 1 FROM #map AS m WHERE m.target_column = t.target_column));
     IF @missing IS NOT NULL
