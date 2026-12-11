@@ -100,3 +100,15 @@
 {% macro default__iso_weekday(expr) -%}
     extract(dayofweek_iso from {{ expr }})
 {%- endmacro %}
+
+
+{#- Replace every match of a regular expression (DuckDB replaces only the first by default). -#}
+{% macro regexp_replace_all(expr, pattern, replacement) -%}
+    {{ return(adapter.dispatch('regexp_replace_all')(expr, pattern, replacement)) }}
+{%- endmacro %}
+{% macro duckdb__regexp_replace_all(expr, pattern, replacement) -%}
+    regexp_replace({{ expr }}, '{{ pattern }}', '{{ replacement }}', 'g')
+{%- endmacro %}
+{% macro default__regexp_replace_all(expr, pattern, replacement) -%}
+    regexp_replace({{ expr }}, '{{ pattern }}', '{{ replacement }}')
+{%- endmacro %}

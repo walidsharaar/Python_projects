@@ -1,8 +1,15 @@
 """Local mock of the PayFlow donations REST API.
 
-uv run python -m generator.api_server            # http://127.0.0.1:8000
-uv run python -m generator.api_server --as-of 2026-06-30   # pretend it is mid-2026
+    uv run python -m generator.api_server            # http://127.0.0.1:8000
+    uv run python -m generator.api_server --as-of 2026-06-30   # pretend it is mid-2026
 
+Endpoints
+    GET /health
+    GET /v1/donations?updated_since=<ISO-8601>&page=<n>&page_size=<1..500>
+        Header: Authorization: Bearer <token>   (env PAYFLOW_API_TOKEN, default below)
+
+Behaves like a real provider: bearer auth (401), page-based pagination, and occasional
+HTTP 429 "Too Many Requests" with a Retry-After header, so the client has to retry.
 """
 
 from __future__ import annotations

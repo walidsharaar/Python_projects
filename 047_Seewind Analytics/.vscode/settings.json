@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff", "editor.formatOnSave": true },
+  "files.associations": { "*.sql": "jinja-sql" },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true
+}

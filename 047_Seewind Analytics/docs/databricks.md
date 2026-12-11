@@ -53,6 +53,7 @@ Get-Content .env | ForEach-Object {
 }
 
 uv run --group databricks python -m ingestion --destination databricks
+uv run --group databricks python -m enrichment --destination databricks
 
 cd transform
 $env:DBT_PROFILES_DIR = "."
@@ -60,8 +61,8 @@ uv run --group databricks dbt debug --target databricks
 uv run --group databricks dbt build --target databricks
 ```
 
-Expected: the same raw row counts as DuckDB, and `PASS=87 WARN=2`, the same two
-deliberate warnings.
+Expected: the same raw row counts as DuckDB, and the same dbt result as locally
+(119 pass, 2 deliberate warnings).
 
 ## 4. What differs, and why
 
@@ -75,10 +76,14 @@ deliberate warnings.
 | `full_years_between` (age) | `date_sub('year', a, b)` | `floor(months_between(b, a) / 12)` |
 | `date_spine` (dim_date) | `range(start, end, interval 1 day)` | `explode(sequence(start, end - 1, interval 1 day))` |
 | `iso_weekday` | `isodow(x)` | `extract(dayofweek_iso from x)` |
+| `regexp_replace_all` (masking ids) | `regexp_replace(x, p, r, 'g')` | `regexp_replace(x, p, r)` |
+
+Incremental models use `merge` on Databricks and `delete+insert` on DuckDB (set in the
+model config from `target.type`).
 
 ## Status
 
-The DuckDB side is tested (87 checks pass, identical results before and after the macros).
+The DuckDB side is tested (all checks pass; identical results before and after the macros).
 The Databricks side has been rendered and parsed as Databricks SQL, but has not yet run
 against a live workspace. Expect one or two small fixes on the first run; record them
 here, because "what broke when I moved to Databricks" is a good interview story.

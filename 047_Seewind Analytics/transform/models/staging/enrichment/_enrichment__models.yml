@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_enrichment__remittance_categories
+    description: >
+      Category per masked transfer purpose text (supporter ids replaced by SW-ID).
+      Grain: remittance_text. method says whether an LLM or the rules decided.
+    columns:
+      - name: remittance_text
+        data_tests: [unique, not_null]
+      - name: category
+        description: The LLM is only allowed these values; anything else fell back to the rules.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - general_donation
+                  - earmarked_topic
+                  - christmas
+                  - receipt_waived
+                  - reference_only
+                  - other
+      - name: method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [llm, rules]

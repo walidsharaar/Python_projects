@@ -13,4 +13,11 @@ from {{ ref('stg_crm__campaigns') }}
 
 union all
 
-select 'UNKNOWN', 'No campaign recorded', 'unknown', null, null, null, null
+select
+    'UNKNOWN'                as campaign_code,
+    'No campaign recorded'   as campaign_name,
+    'unknown'                as channel,
+    null                     as owner_team,
+    null                     as start_date,
+    null                     as end_date,
+    null                     as budget_eur

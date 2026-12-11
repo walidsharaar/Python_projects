@@ -37,3 +37,10 @@ sources:
         description: Finance workbook, rows from every yearly sheet, including the 'Summe' total rows.
         config:
           freshness: null   # one workbook per month end, not a daily feed
+      - name: remittance_categories
+        description: >
+          Output of `python -m enrichment`: one row per distinct masked transfer purpose text
+          with its category, classified by an LLM (method 'llm') or by rules (method 'rules').
+        config:
+          loaded_at_field: classified_at
+          freshness: null   # only changes when new texts appear

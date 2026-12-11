@@ -1,0 +1,13 @@
+# Slowly changing dimension type 2 for mandate terms. Every dbt build compares the current
+# CRM values with the last snapshot; a changed amount, frequency, cancellation or campaign
+# closes the old row (dbt_valid_to) and opens a new one. Mandates deleted from the CRM are
+# closed too. History starts with the first run, so schedule it daily in production.
+snapshots:
+  - name: snap_crm__mandates
+    relation: ref('int_mandate_terms')
+    description: "History of mandate terms (SCD type 2). Grain: mandate_id + dbt_valid_from."
+    config:
+      unique_key: mandate_id
+      strategy: check
+      check_cols: [amount, frequency, cancelled_date, campaign_code]
+      hard_deletes: invalidate

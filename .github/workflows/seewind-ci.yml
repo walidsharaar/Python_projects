@@ -46,13 +46,14 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
 
-      - name: Tests (generator + ingestion)
+      - name: Tests (generator, ingestion, enrichment)
         run: uv run pytest -q
 
       - name: End-to-end load at 10 % scale
         run: |
           uv run python -m generator --scale 0.1
           uv run python -m ingestion
+          uv run python -m enrichment   # no API key in CI: the rule-based classifier runs
 
       - name: dbt build (staging -> marts, with tests)
         working-directory: "047_Seewind Analytics/transform"
@@ -61,3 +62,9 @@ jobs:
         run: |
           uv run dbt source freshness --target ci
           uv run dbt build --target ci
+
+      - name: SQL style (sqlfluff)
+        working-directory: "047_Seewind Analytics/transform"
+        env:
+          DBT_PROFILES_DIR: .
+        run: uv run sqlfluff lint models tests

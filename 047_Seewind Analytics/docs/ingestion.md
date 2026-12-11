@@ -58,3 +58,12 @@ Row counts at scale 1.0 (seed 42): 10,300 supporters, 5,021 mandates, 18,261 con
 12 campaigns, 1,269 agency rows, 36 statements with 93,657 bank entries, 30,000 donations,
 61,200 signatures, 336,624 web events, 143 ledger rows. A first load takes about 30 seconds,
 and a repeat run with no new files about 4 seconds.
+
+## AI enrichment (after the load)
+
+`uv run python -m enrichment` reads the distinct purpose texts of bank transfers from
+`raw.bank_entries`, masks supporter ids (`SW-123456` → `SW-ID`), classifies each text into
+one of six categories and merges the result into `raw.remittance_categories`. With
+`ANTHROPIC_API_KEY` set it asks an LLM; otherwise, or when the API fails, rules decide.
+Answers outside the six categories are rejected (tested in `tests/test_enrichment.py`).
+Texts already classified are skipped, so repeat runs make no API calls.

@@ -1,4 +1,8 @@
-"""Source 6: website tracking events, delivered as Hive-partitioned Parquet files."""
+"""Source 6: website tracking events, delivered as Hive-partitioned Parquet files.
+
+Layout: web_events/event_year=YYYY/event_month=M/data_0.parquet
+event_ts is UTC. donation_completed events carry the PayFlow donation id.
+"""
 
 from __future__ import annotations
 

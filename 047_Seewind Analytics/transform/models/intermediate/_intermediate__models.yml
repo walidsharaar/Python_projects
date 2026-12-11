@@ -10,3 +10,47 @@ models:
         data_tests: [unique, not_null]
       - name: supporter_id
         data_tests: [not_null]
+
+  - name: int_supporter_identity
+    description: >
+      One row per CRM supporter record with the person it belongs to. Grain: supporter_id.
+      Records with the same normalised first name, last name, street and postcode are one
+      person; the oldest record's id becomes person_id. 300 duplicates at scale 1.0.
+    columns:
+      - name: supporter_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__supporters')
+                field: supporter_id
+      - name: person_id
+        description: The surviving (oldest) supporter_id of the person.
+        data_tests: [not_null]
+      - name: match_key
+        description: Normalised name and address used for matching (personal data; never in marts).
+
+  - name: int_direct_debit_collections
+    description: >
+      One row per direct-debit collection with its outcome (collected or returned).
+      Grain: end_to_end_id. Incremental (merge on end_to_end_id) with a lookback window,
+      because returns arrive up to 8 weeks after the collection.
+    columns:
+      - name: end_to_end_id
+        data_tests: [unique, not_null]
+      - name: mandate_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__mandates')
+                field: mandate_id
+      - name: is_returned
+        data_tests: [not_null]
+
+  - name: int_mandate_terms
+    description: "Mandate terms without personal data; source of the snap_crm__mandates snapshot. Grain: mandate_id."
+    columns:
+      - name: mandate_id
+        data_tests: [unique, not_null]

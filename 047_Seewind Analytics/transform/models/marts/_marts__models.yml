@@ -17,14 +17,18 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_day
-      - name: supporter_id
-        description: CRM supporter, or UNKNOWN when no mandate, remittance text or email matches.
+      - name: person_id
+        description: The person (duplicate CRM records merged), or UNKNOWN when nothing matches.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_donor')
-                field: supporter_id
+                field: person_id
+      - name: supporter_id
+        description: The CRM record the movement was matched to (for tracing), or UNKNOWN.
+        data_tests:
+          - not_null
       - name: campaign_code
         data_tests:
           - not_null
@@ -41,16 +45,25 @@ models:
         data_tests: [not_null]
       - name: ledger_account
         description: Finance ledger account the movement is booked on (4100, 4110, 4120).
+      - name: transfer_purpose
+        description: Category of a bank transfer's purpose text (AI enrichment); null for other types.
+        data_tests:
+          - not_null:
+              config:
+                where: "donation_type = 'transfer'"
 
   - name: dim_donor
     description: >
-      One row per CRM supporter record without personal data, plus an UNKNOWN member.
-      Grain: supporter_id. Age band, postcode zone, cohort month, consent and mandate summary.
+      One row per person (duplicate CRM records merged) without personal data, plus an
+      UNKNOWN member. Grain: person_id. Age band, postcode zone, cohort month, consent and
+      mandate summary across all of the person's records.
     columns:
-      - name: supporter_id
+      - name: person_id
         data_tests: [unique, not_null]
+      - name: supporter_records
+        description: Number of CRM records merged into this person (2 for a duplicate).
       - name: cohort_month
-        description: Month the supporter record was created (Berlin time).
+        description: Month of the person's first CRM record (Berlin time).
 
   - name: dim_campaign
     description: "One row per campaign plus an UNKNOWN member. Grain: campaign_code."
@@ -63,3 +76,56 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+
+  - name: fct_supporter_monthly
+    description: >
+      One row per person and month in the reporting window, for every person who ever
+      signed a mandate (periodic snapshot fact). Grain: person_id + month_start. Every
+      supporter KPI reads its flags from here; definitions in docs/kpi_definitions.md.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "person_id || '-' || cast(month_start as string)"
+    columns:
+      - name: person_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_donor')
+                field: person_id
+      - name: is_active_contract
+        description: At least one mandate signed and not cancelled at month end (Fundraising).
+      - name: is_active_paying
+        description: At least one collected, not returned direct debit in the last 90 days (Finance).
+      - name: is_new
+        description: First month of the person's first ever mandate.
+      - name: is_churned
+        description: Active by contract last month, not this month.
+      - name: is_reactivated
+        description: Active again after at least 12 months without an active mandate.
+      - name: unpaid_reason
+        description: Why a person active by contract has no payment in the last 90 days.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - new, first collection pending
+                  - debit returned by bank
+                  - quarterly payer between collections
+                  - yearly payer between collections
+                  - no collection in 90 days
+
+  - name: rpt_active_supporter_bridge
+    description: >
+      Per month: active by contract -> reasons for no payment -> payers without a contract ->
+      active by payment. Grain: month_start + bucket. Explains 100 % of the gap between the
+      Fundraising and the Finance number (checked by a test).
+
+  - name: rpt_cohort_retention
+    description: >
+      Share of each monthly cohort (first mandate) still active by contract 0-24 months later,
+      by recruiting channel. Grain: cohort_month + first_channel + months_since_start.
+    columns:
+      - name: retention_rate
+        data_tests: [not_null]
